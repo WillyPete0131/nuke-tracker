@@ -3,6 +3,10 @@ name: Confirm a threat
 on:
   issues:
     types: [labeled]
+  schedule:
+    # Backup sweep every hour, in case GitHub misses a label event
+    - cron: "37 * * * *"
+  workflow_dispatch: {}   # lets you click "Run workflow" by hand
 
 permissions:
   contents: write
@@ -14,25 +18,28 @@ concurrency:
 
 jobs:
   confirm:
-    if: github.event.label.name == 'confirmed'
+    if: github.event_name != 'issues' || github.event.label.name == 'confirmed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Add the threat to the record
+      - name: Add confirmed threats to the record
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/approve.py
       - name: Save and reset the counter
         run: |
           git config user.name "nuke-tracker-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/incidents.json
-          git diff --cached --quiet || git commit -m "Confirmed threat from issue #${{ github.event.issue.number }}"
+          git diff --cached --quiet || git commit -m "Confirmed threat(s)"
           git pull --rebase && git push
-      - name: Close the issue
+      - name: Close the logged issues
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh issue close ${{ github.event.issue.number }} --repo ${{ github.repository }} \
-            --comment "Logged. Counter reset to 0. ☢️"
+          for n in $(cat /tmp/logged_issues.txt); do
+            gh issue close "$n" --repo "${{ github.repository }}" --comment "Logged. Counter reset to 0. ☢️" || true
+          done
