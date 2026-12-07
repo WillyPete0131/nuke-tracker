@@ -221,7 +221,7 @@ function render(data) {
   slot.setAttribute('aria-label', since + ' days');
   document.getElementById('record').textContent = record;
   document.getElementById('count').textContent = inc.length;
-  document.getElementById('since').textContent = new Date(data.tracking_since + 'T12:00:00Z').toLocaleDateString('en-US', {month:'short', year:'numeric', timeZone:'UTC'});
+  document.getElementById('since').textContent = nice(data.tracking_since);
   const pct = record ? Math.min(100, since / record * 100) : 0;
   requestAnimationFrame(() => { document.getElementById('fill').style.width = pct + '%'; });
   document.getElementById('meterText').textContent =
