@@ -1,0 +1,41 @@
+name: Check the news
+
+on:
+  schedule:
+    # Every 6 hours: about 12:07 AM, 6:07 AM, 12:07 PM and 6:07 PM Central.
+    # GitHub reads these times as UTC. During daylight saving time (March-November)
+    # they land an hour later: 1:07, 7:07 and so on.
+    - cron: "7 0,6,12,18 * * *"
+  workflow_dispatch: {}   # lets you click "Run workflow" by hand
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: tracker-data
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Search the news
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/check_news.py
+      - name: Check reader hazard reports
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/check_reports.py
+      - name: Save results
+        run: |
+          git config user.name "nuke-tracker-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "Daily news check"
+          git pull --rebase && git push
