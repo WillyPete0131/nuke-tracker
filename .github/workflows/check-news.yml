@@ -2,9 +2,7 @@ name: Check the news
 
 on:
   schedule:
-    # Every 6 hours: about 12:07 AM, 6:07 AM, 12:07 PM and 6:07 PM Central.
-    # GitHub reads these times as UTC. During daylight saving time (March-November)
-    # they land an hour later: 1:07, 7:07 and so on.
+    # Every 6 hours on GMT: 00:07, 06:07, 12:07 and 18:07.
     - cron: "7 0,6,12,18 * * *"
   workflow_dispatch: {}   # lets you click "Run workflow" by hand
 
@@ -32,10 +30,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/check_reports.py
+      - name: Log threats you've confirmed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/approve.py
       - name: Save results
         run: |
           git config user.name "nuke-tracker-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/
-          git diff --cached --quiet || git commit -m "Daily news check"
+          git diff --cached --quiet || git commit -m "News check"
           git pull --rebase && git push
+      - name: Close the confirmed issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for n in $(cat /tmp/logged_issues.txt 2>/dev/null); do
+            gh issue close "$n" --repo "${{ github.repository }}" --comment "Logged. Counter reset to 0. ☢️" || true
+          done
