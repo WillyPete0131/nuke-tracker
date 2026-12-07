@@ -29,6 +29,7 @@ import check_news as cn  # noqa: E402  (reuses the strict rules and helpers)
 CONFIG_FILE = os.path.join(cn.ROOT, "data", "config.json")
 MAX_AGE_DAYS = 7
 MAX_ISSUES_PER_RUN = 5
+# Google Sheets stamps form responses in the sheet's own time zone (yours: Central).
 CENTRAL = timezone(timedelta(hours=-6))
 
 # Known news outlets. A link must come from one of these (subdomains count).
@@ -143,7 +144,7 @@ def check(row, known_urls):
     if not cn.passes_rules(text):
         return False, "doesn't pass the strict rules (needs a Russian official + nuclear + threat)", None
 
-    date = (when or row["submitted"]).astimezone(CENTRAL).strftime("%Y-%m-%d")
+    date = (when or row["submitted"]).astimezone(timezone.utc).strftime("%Y-%m-%d")  # GMT
     segs = [s for s in parsed.path.split("/") if s and not s.isdigit()]
     longest = max(segs, key=len) if segs else parsed.netloc
     headline = title or " ".join(w for w in slug_words(longest).split() if not w.isdigit())[:150].strip().capitalize()

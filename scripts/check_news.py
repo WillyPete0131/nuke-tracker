@@ -187,7 +187,7 @@ def github(method, path, body=None):
 def open_issue(group):
     arts = sorted(group["articles"], key=lambda a: a["when"])
     first = arts[0]
-    date = first["when"].astimezone(timezone(timedelta(hours=-6))).strftime("%Y-%m-%d")
+    date = first["when"].astimezone(timezone.utc).strftime("%Y-%m-%d")  # GMT
     lines = [
         "The bot found a **possible** Russian nuclear threat. Please check it.",
         "",
@@ -265,7 +265,7 @@ def main():
 
     # The very first run marks launch day: the count starts here.
     if not data.get("tracking_since"):
-        data["tracking_since"] = now.astimezone(timezone(timedelta(hours=-6))).strftime("%Y-%m-%d")
+        data["tracking_since"] = now.strftime("%Y-%m-%d")  # GMT
     data["last_checked"] = now.isoformat(timespec="seconds")
     save_json(DATA_FILE, data)
 
