@@ -165,14 +165,14 @@ tr.best td.n{color:var(--red);font-weight:700}
   <div class="wrap">
     <div><h3>How it works</h3><p>Four times a day a robot reads the headlines looking for a Russian official or state-TV personality plus the word "nuclear" plus a threat.</p></div>
     <div><h3>Human in the loop</h3><p>The robot can't reset the counter by itself. A person reads every flagged story and only real threats aimed at the West count. Analysis pieces and power-plant news don't.</p></div>
-    <div><h3>The fine print</h3><p>"Today" means Central Time. Satire, mostly. The links go to real news reports. Not affiliated with any government, news outlet or Medvedev's Telegram channel.</p></div>
+    <div><h3>The fine print</h3><p>"Today" runs on GMT, midnight to midnight. Satire, mostly. The links go to real news reports. Not affiliated with any government, news outlet or Medvedev's Telegram channel.</p></div>
     <p class="foot" id="checked">Last checked: –</p>
   </div>
 </footer>
 
 <script>
 {
-const TZ = 'America/Chicago';
+const TZ = 'UTC';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayNum = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y, m-1, d) / 864e5; };
 const today = new Intl.DateTimeFormat('en-CA', {timeZone: TZ}).format(new Date());
@@ -249,7 +249,7 @@ function render(data) {
     </tr>`).join('') || '<tr><td colspan="4">Clean so far. The first entry will show up here.</td></tr>';
 
   const lc = data.last_checked ? new Date(data.last_checked) : null;
-  document.getElementById('checked').textContent = 'Headlines last checked: ' + (lc ? lc.toLocaleString('en-US', {timeZone: TZ, dateStyle: 'medium', timeStyle: 'short'}) + ' Central' : 'never');
+  document.getElementById('checked').textContent = 'Headlines last checked: ' + (lc ? lc.toLocaleString('en-US', {timeZone: TZ, dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23'}) + ' GMT' : 'never');
 }
 
 fetch('data/config.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : {}).then(cfg => {

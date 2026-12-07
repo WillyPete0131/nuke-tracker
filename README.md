@@ -119,7 +119,7 @@ Open `scripts/check_news.py` and edit the four word lists near the top:
 A headline has to match at least one word from each of the first three lists and none from EXCLUDE.
 
 ## Good to know
-- The robot (news and reader reports) runs every 6 hours: about 12:07 AM, 6:07 AM, 12:07 PM and 6:07 PM Central (an hour later during daylight saving time). GitHub sometimes runs scheduled jobs 10 to 30 minutes late.
+- The robot (news and reader reports) runs every 6 hours on GMT: 00:07, 06:07, 12:07 and 18:07. In Minnesota that's 6:07 PM, 12:07 AM, 6:07 AM and 12:07 PM in winter, an hour later in summer. GitHub sometimes runs scheduled jobs 10 to 30 minutes late.
 - After you confirm a threat, the site can take up to about 5 minutes to show it.
-- "Today" on the site uses Central Time. The YES/NO answer says YES only on a day with a confirmed threat.
+- The whole site runs on GMT. "Today" flips at midnight GMT (6 PM Central in winter, 7 PM in summer). The YES/NO answer says YES only on a day with a confirmed threat.
 - The count starts the first time the news robot runs (step 7). Until then the page shows day one.
